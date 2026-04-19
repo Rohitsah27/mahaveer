@@ -1,0 +1,244 @@
+@model List<dotnet_smrs_web_app.Models.PatientMaster>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Custom styling for Select2 to match Tailwind/Bootstrap inputs */
+    .select2-container .select2-selection--single {
+        height: 42px !important;
+        padding: 6px 12px;
+        border: 1px solid #e5e7eb; /* Tailwind gray-200 */
+        border-radius: 0.375rem; /* Tailwind rounded */
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 28px !important;
+    }
+</style>
+
+<h2 class="text-2xl font-bold mb-6 text-center">PATIENT MASTER</h2>
+
+<!-- CREATE FORM -->
+<form method="post" action="/PatientMaster/Create"
+      class="bg-white p-6 rounded-lg shadow">
+
+    <div class="grid grid-cols-2 gap-6">
+
+        <!-- Name -->
+        <div>
+            <label class="block font-semibold mb-1">Name</label>
+            <input name="Name" required class="w-full border px-3 py-2 rounded" placeholder="Enter Name Here" />
+        </div>
+
+        <!-- Phone -->
+        <div>
+            <label class="block font-semibold mb-1">Phone No</label>
+            <input name="Phone" required class="w-full border px-3 py-2 rounded" placeholder="Enter Phone No" />
+        </div>
+
+        <!-- Email optional -->
+        <div>
+            <label class="block font-semibold mb-1">E-Mail (optional)</label>
+            <input name="Email" class="w-full border px-3 py-2 rounded" placeholder="Enter Email" />
+        </div>
+
+        <!-- GST No -->
+        <div>
+            <label class="block font-semibold mb-1">GST (optional)</label>
+            <input name="GSTNo" class="w-full border px-3 py-2 rounded" placeholder="Enter GST No" />
+        </div>
+
+        <!-- Address -->
+        <div class="col-span-2">
+            <label class="block font-semibold mb-1">Address</label>
+            <input name="Address" class="w-full border px-3 py-2 rounded" placeholder="Enter Address" />
+        </div>
+
+        <!-- State -->
+        <div>
+                <label class="block font-semibold mb-1">State</label>
+                <select id="stateDropdown" name="State" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="">--Select State--</option>
+                </select>
+        </div>
+
+        <!-- District -->
+        <div>
+            <label class="block font-semibold mb-1">District/City</label>
+            <select id="cityDropdown" name="City" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="">--Select City--</option>
+            </select>
+        </div>
+
+        <!-- Pin Code -->
+        <div>
+            <label class="block font-semibold mb-1">Pin Code</label>
+            <input id="pincodeInput" name="Pin" maxlength="6" class="w-full border px-3 py-2 rounded" 
+                   placeholder="Enter 6-digit pincode..." />
+        </div>
+
+        <!-- Post Office (auto-filled or manual) -->
+        <div>
+            <label class="block font-semibold mb-1">Post Office</label>
+            <select id="postofficeInput" name="postoffice" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="">Select Post Office</option>
+            </select>
+        </div>
+
+        <!-- Village -->
+        <div>
+            <label class="block font-semibold mb-1">Village</label>
+            <input name="village" class="w-full border px-3 py-2 rounded" placeholder="Enter Village" />
+        </div>
+
+        <!-- Rating -->
+        <div>
+            <label class="block font-semibold mb-1">Rating (optional)</label>
+            <select name="Rating" class="w-full border px-3 py-2 rounded">
+                <option value="">--Rating--</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label class="block font-semibold mb-1">Status</label>
+            <select name="Status" class="w-full border px-3 py-2 rounded">
+                <option>Active</option>
+                <option>Inactive</option>
+            </select>
+        </div>
+
+        <!-- Aadhaar -->
+        <div>
+            <label class="block font-semibold mb-1">Aadhaar</label>
+            <input name="AadhaarNo" class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- PAN -->
+        <div>
+            <label class="block font-semibold mb-1">PAN No</label>
+            <input name="PanNo" class="w-full border px-3 py-2 rounded" />
+        </div>
+    </div>
+
+    <button class="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded shadow">
+        Submit
+    </button>
+</form>
+
+<hr class="my-6" />
+
+<!-- TABLE -->
+<table class="min-w-full bg-white rounded shadow">
+    <thead class="bg-blue-200">
+        <tr>
+            <th class="px-3 py-2 border">ID</th>
+            <th class="px-3 py-2 border">Name</th>
+            <th class="px-3 py-2 border">Phone</th>
+            <th class="px-3 py-2 border">Email</th>
+            <th class="px-3 py-2 border">Address</th>
+            <th class="px-3 py-2 border">State</th>
+            <th class="px-3 py-2 border">District</th>
+            <th class="px-3 py-2 border">Pin</th>
+            <th class="px-3 py-2 border">Rating</th>
+            <th class="px-3 py-2 border">Status</th>
+            <th class="px-3 py-2 border">Village</th>
+            <th class="px-3 py-2 border">Edit</th>
+            <th class="px-3 py-2 border">Delete</th>
+        </tr>
+    </thead>
+
+    <tbody>
+@foreach (var p in Model)
+{
+        <tr class="hover:bg-gray-100">
+            <td class="border px-3 py-1">@p.CustomerId</td>
+            <td class="border px-3 py-1">@p.Name</td>
+            <td class="border px-3 py-1">@p.Phone</td>
+            <td class="border px-3 py-1">@p.Email</td>
+            <td class="border px-3 py-1">@p.Address</td>
+            <td class="border px-3 py-1">@p.State</td>
+            <td class="border px-3 py-1">@p.City</td>
+            <td class="border px-3 py-1">@p.Pin</td>
+            <td class="border px-3 py-1">@p.Rating</td>
+            <td class="border px-3 py-1">@p.Status</td>
+            <td class="border px-3 py-1">@p.village</td>
+
+          <td class="border px-3 py-1">
+    <a href="/PatientMaster/Edit/@p.CustomerId"
+       class="bg-blue-600 text-white px-3 py-1 rounded">Edit</a>
+</td>
+
+            <td class="border px-3 py-1">
+                <a href="/PatientMaster/Delete/@p.CustomerId"
+                   class="bg-red-600 text-white px-3 py-1 rounded"
+                   onclick="return confirm('Delete this record?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            const $pincodeInput = $('#pincodeInput');
+            const $stateDD = $('#stateDropdown');
+            const $cityDD = $('#cityDropdown');
+            const $postofficeDD = $('#postofficeInput');
+
+            $pincodeInput.on('keyup', function() {
+                const pincode = $(this).val();
+
+                if (pincode.length === 6) {
+                    $.ajax({
+                        url: '/PatientMaster/GetAddressByPincode',
+                        data: { pincode: pincode },
+                        success: function(data) {
+                            // The API returns an array, check if it's there and has data
+                            if (data && Array.isArray(data) && data.length > 0 && data[0].Status === "Success") {
+                                const response = data[0];
+                                const postOffices = response.PostOffice;
+                                
+                                if (postOffices && postOffices.length > 0) {
+                                    // Clear and fill
+                                    $stateDD.empty();
+                                    $cityDD.empty();
+                                    $postofficeDD.empty();
+
+                                    const state = postOffices[0].State;
+                                    const district = postOffices[0].District;
+
+                                    if (state) $stateDD.append(new Option(state, state, true, true));
+                                    if (district) $cityDD.append(new Option(district, district, true, true));
+
+                                    postOffices.forEach(po => {
+                                        $postofficeDD.append(new Option(po.Name, po.Name));
+                                    });
+                                    return; // Success, exit
+                                }
+                            }
+                            
+                            // If we reach here, data was invalid or Status was not "Success"
+                            alert("Invalid Pincode");
+                        },
+                        error: function(err) {
+                            console.error("Error fetching address details:", err);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+

@@ -1,0 +1,49 @@
+@model dotnet_smrs_web_app.Models.ItemMaster
+
+<h2 class="text-2xl font-bold text-center mb-6">EDIT ITEM</h2>
+
+<form method="post" action="/ItemMaster/Edit"
+      class="bg-white p-6 rounded shadow">
+
+<input type="hidden" name="Item_Id" value="@Model.Item_Id" />
+
+<div class="grid grid-cols-2 gap-6">
+
+<div>
+<label>Category</label>
+<input name="Category_Id" class="w-full border px-3 py-2 rounded"
+value="@Model.Category_Id" />
+</div>
+
+<div>
+<label>Unit</label>
+<input name="Unit_Id" class="w-full border px-3 py-2 rounded"
+value="@Model.Unit_Id" />
+</div>
+
+<div>
+<label>Item Name</label>
+<input name="Item_Name" class="w-full border px-3 py-2 rounded"
+value="@Model.Item_Name" />
+</div>
+
+<div>
+<label>Description</label>
+<input name="Item_Desc" class="w-full border px-3 py-2 rounded"
+value="@Model.Item_Desc" />
+</div>
+
+<div>
+<label>Price</label>
+<input name="Item_Price" class="w-full border px-3 py-2 rounded"
+value="@Model.Item_Price" />
+</div>
+
+</div>
+
+<div class="mt-5 flex gap-3">
+<button class="bg-blue-600 text-white px-6 py-2 rounded">Update</button>
+<a href="/ItemMaster" class="bg-gray-600 text-white px-6 py-2 rounded">Cancel</a>
+</div>
+
+</form>

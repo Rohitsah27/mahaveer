@@ -1,0 +1,144 @@
+@model dotnet_smrs_web_app.Models.PatientMaster
+
+@{
+    ViewData["Title"] = "Edit Distributor";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container .select2-selection--single {
+        height: 42px !important;
+        padding: 6px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 0.375rem;
+    }
+    #pincodeSuggestions { position:absolute; z-index:1000; }
+</style>
+
+<h2 class="text-2xl font-bold mb-6 text-center">EDIT DISTRIBUTOR</h2>
+
+<form method="post" action="/DistributorMaster/Edit" class="bg-white p-6 rounded-lg shadow">
+
+    <input type="hidden" name="CustomerId" value="@Model.CustomerId" />
+
+    <div class="grid grid-cols-2 gap-6">
+
+        <div>
+            <label class="block font-semibold mb-1">Name</label>
+            <input name="Name" class="w-full border px-3 py-2 rounded" value="@Model.Name" />
+        </div>
+
+        <div>
+            <label class="block font-semibold mb-1">Phone</label>
+            <input name="Phone" class="w-full border px-3 py-2 rounded" value="@Model.Phone" />
+        </div>
+
+        <div>
+            <label class="block font-semibold mb-1">Email</label>
+            <input name="Email" class="w-full border px-3 py-2 rounded" value="@Model.Email" />
+        </div>
+
+        <div>
+            <label class="block font-semibold mb-1">GST</label>
+            <input name="GSTNo" class="w-full border px-3 py-2 rounded" value="@Model.GSTNo" />
+        </div>
+
+        <div class="col-span-2">
+            <label class="block font-semibold mb-1">Address</label>
+            <input name="Address" class="w-full border px-3 py-2 rounded" value="@Model.Address" />
+        </div>
+
+        <!-- State -->
+        <div>
+            <label class="block font-semibold mb-1">State</label>
+            <select id="stateDropdown" name="State" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="@Model.State" selected>@Model.State</option>
+            </select>
+        </div>
+
+        <!-- City -->
+        <div>
+            <label class="block font-semibold mb-1">District / City</label>
+            <select id="cityDropdown" name="City" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="@Model.City" selected>@Model.City</option>
+            </select>
+        </div>
+
+        <!-- Pincode -->
+        <div>
+            <label class="block font-semibold mb-1">Pin Code</label>
+            <input id="pincodeInput" name="Pin" maxlength="6" class="w-full border px-3 py-2 rounded" value="@Model.Pin" placeholder="Enter 6-digit pincode..." />
+        </div>
+
+        <!-- Post Office -->
+        <div>
+            <label class="block font-semibold mb-1">Post Office</label>
+            <select id="postofficeInput" name="postoffice" class="w-full border px-3 py-2 rounded bg-gray-50">
+                <option value="@Model.postoffice" selected>@Model.postoffice</option>
+            </select>
+        </div>
+
+        <!-- Village -->
+        <div>
+            <label class="block font-semibold mb-1">Village</label>
+            <input name="village" class="w-full border px-3 py-2 rounded" value="@Model.village" />
+        </div>
+
+    </div>
+
+    <div class="mt-5 flex gap-3">
+        <button class="bg-blue-600 text-white px-6 py-2 rounded">Update</button>
+        <a href="/DistributorMaster" class="bg-gray-600 text-white px-6 py-2 rounded">Cancel</a>
+    </div>
+
+</form>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            const $pincodeInput = $('#pincodeInput');
+            const $stateDD = $('#stateDropdown');
+            const $cityDD = $('#cityDropdown');
+            const $postofficeDD = $('#postofficeInput');
+
+            $pincodeInput.on('keyup', function() {
+                const pincode = $(this).val();
+
+                if (pincode.length === 6) {
+                    $.ajax({
+                        url: '/DistributorMaster/GetAddressByPincode',
+                        data: { pincode: pincode },
+                        success: function(data) {
+                            if (data && Array.isArray(data) && data.length > 0 && data[0].Status === "Success") {
+                                const response = data[0];
+                                const postOffices = response.PostOffice;
+                                
+                                if (postOffices && postOffices.length > 0) {
+                                    $stateDD.empty();
+                                    $cityDD.empty();
+                                    $postofficeDD.empty();
+
+                                    const state = postOffices[0].State;
+                                    const district = postOffices[0].District;
+
+                                    if (state) $stateDD.append(new Option(state, state, true, true));
+                                    if (district) $cityDD.append(new Option(district, district, true, true));
+
+                                    postOffices.forEach(po => {
+                                        $postofficeDD.append(new Option(po.Name, po.Name));
+                                    });
+                                    return;
+                                }
+                            }
+                            alert("Invalid Pincode");
+                        },
+                        error: function(err) {
+                            console.error("Error fetching address details:", err);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

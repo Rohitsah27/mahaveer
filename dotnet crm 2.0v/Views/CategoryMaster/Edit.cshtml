@@ -1,0 +1,23 @@
+@model dotnet_smrs_web_app.Models.Category
+
+<h2 class="text-xl font-bold mb-6 text-center">EDIT CATEGORY</h2>
+
+<form method="post" action="/CategoryMaster/Edit"
+      class="bg-white p-6 rounded shadow">
+
+<input type="hidden" name="Cat_Id" value="@Model.Cat_Id" />
+
+<label>Category Name</label>
+<input name="Cat_Name"
+       class="w-full border px-3 py-2 rounded mb-4"
+       value="@Model.Cat_Name" />
+
+<label>Status</label>
+<select name="Status" class="w-full border px-3 py-2 rounded mb-4">
+    <option value="Active" selected="@("Active" == Model.Status)">Active</option>
+    <option value="Inactive" selected="@("Inactive" == Model.Status)">Inactive</option>
+</select>
+
+<button class="bg-blue-600 text-white px-6 py-2 rounded">Update</button>
+<a href="/CategoryMaster" class="bg-gray-600 text-white px-6 py-2 rounded ml-2">Cancel</a>
+</form>

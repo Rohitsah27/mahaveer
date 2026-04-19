@@ -1,0 +1,263 @@
+@{
+    ViewData["Title"] = "Cancel Order";
+}
+
+<style>
+    .breadcome-heading h1 {
+        text-shadow: 0 0 2px #FF0000;
+        color: #8b0000; /* Reddish brown */
+        text-align: center;
+        font-weight: bold;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .btn-custom-blue {
+        background-color: #007bff;
+        color: white;
+    }
+    .btn-custom-red {
+        background-color: red;
+        color: white;
+    }
+</style>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-12">
+             <div class="breadcome-heading mt-4 mb-4">
+                <h1>Cancel Order and related invoice</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row">
+                <!-- Left Column -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="fw-bold">Customer Type</label>
+                        <select id="ddlCustomerType" class="form-control form-select">
+                            <option value="Patient">Patient</option>
+                            <option value="Customer">Customer</option>
+                            <option value="Distributor">Distributor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="fw-bold">Reason</label>
+                        <input type="text" id="txtReason" class="form-control" placeholder="Enter cancellation reason">
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="fw-bold">Name(Distributor / Customer / Patient)</label>
+                        <select id="txtName" class="form-control form-select">
+                            <option value="">Select Name</option>
+                        </select>
+                        <input type="hidden" id="hdnCustomerId" value="0">
+                    </div>
+
+                    <div class="form-group mt-3">
+                        <label class="fw-bold">Order No</label>
+                        <select id="ddlOrder" class="form-control form-select">
+                            <option value="0">--Select Order--</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loader" style="display:none; text-align:center; margin-top:10px;">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <span>Loading...</span>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <button type="button" id="btnSubmit" class="btn btn-custom-blue">Submit</button>
+                    <button type="button" id="btnReset" class="btn btn-custom-red ms-2">Reset</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canceled Orders Table -->
+    <div class="row mt-4 mb-4">
+        <div class="col-lg-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-gray-900 text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">Canceled Orders List</h4>
+                    <input type="text" id="txtSearch" class="form-control w-25" placeholder="Search...">
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped" id="tblCanceledOrders">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer Name</th>
+                                    <th>Customer Type</th>
+                                    <th>Order Date</th>
+                                    <th>Cancel Date</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Rows will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Search Functionality
+        $("#txtSearch").on("keyup", function () {
+            var value = $(this).val().toLowerCase();
+            $("#tblCanceledOrders tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+
+        // Load Canceled Orders Table
+        function loadCanceledOrders() {
+            $.get('/CancelOrder/GetCanceledOrderList', function (data) {
+                var tbody = $('#tblCanceledOrders tbody');
+                tbody.empty();
+                if (data.length === 0) {
+                    tbody.append('<tr><td colspan="6" class="text-center">No canceled orders found</td></tr>');
+                } else {
+                    $.each(data, function (i, item) {
+                        var row = '<tr>' +
+                            '<td>' + item.orderId + '</td>' +
+                            '<td>' + item.customerName + '</td>' +
+                            '<td>' + item.customerType + '</td>' +
+                            '<td>' + item.orderDate + '</td>' +
+                            '<td>' + item.cancelDate + '</td>' +
+                            '<td>' + item.cancelReason + '</td>' +
+                            '</tr>';
+                        tbody.append(row);
+                    });
+                }
+            });
+        }
+
+        // Initial Load of Canceled Orders
+        loadCanceledOrders();
+        
+        // Initialize Select2
+        $('#txtName').select2({
+            placeholder: "Select Name",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Load customers on type change or init
+        function loadCustomers() {
+            var type = $('#ddlCustomerType').val();
+            $('#txtName').empty().append('<option value="">Select Name</option>');
+            $('#hdnCustomerId').val('0');
+            $('#ddlOrder').empty().append('<option value="0">--Select Order--</option>');
+
+            $('#loader').show();
+            $.get('/CancelOrder/GetCustomers', { type: type }, function (data) {
+                var options = '';
+                $.each(data, function (i, item) {
+                    $('#txtName').append('<option value="' + item.id + '">' + item.text + '</option>');
+                });
+                $('#loader').hide();
+                // Refresh Select2 to show new options
+                $('#txtName').trigger('change'); 
+            }).fail(function() {
+                $('#loader').hide();
+            });
+        }
+
+        // Load orders when customer is selected
+        $('#txtName').change(function() {
+            var customerId = $(this).val();
+            $('#hdnCustomerId').val(customerId); // Update hidden field
+            $('#ddlOrder').empty().append('<option value="0">--Select Order--</option>');
+
+            if (customerId && customerId != "0") {
+                $('#loader').show();
+                $.get('/CancelOrder/GetOrders', { customerId: customerId }, function (data) {
+                    $.each(data, function (i, item) {
+                        $('#ddlOrder').append('<option value="' + item.id + '">' + item.text + '</option>');
+                    });
+                    $('#loader').hide();
+                }).fail(function() {
+                    $('#loader').hide();
+                });
+            }
+        });
+
+        $('#ddlCustomerType').change(function () {
+            loadCustomers();
+        });
+
+        // Initial Load
+        loadCustomers();
+
+        // Reset Button
+        $('#btnReset').click(function () {
+            $('#ddlCustomerType').val('Patient');
+            $('#txtReason').val('');
+            loadCustomers();
+        });
+
+        // Submit Button
+        $('#btnSubmit').click(function () {
+            var orderId = $('#ddlOrder').val();
+            var reason = $('#txtReason').val();
+
+            if (orderId == "0" || !orderId) {
+                alert("Please select an order.");
+                return;
+            }
+            if (!reason) {
+                alert("Please enter a reason.");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to cancel this order?")) return;
+
+            $('#loader').show();
+            $.ajax({
+                url: '/CancelOrder/CancelOrder',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({ OrderId: parseInt(orderId), Reason: reason }),
+                success: function (response) {
+                    $('#loader').hide();
+                    if (response.success) {
+                        alert(response.message);
+                         $('#ddlCustomerType').val('Patient');
+                         $('#txtReason').val('');
+                         loadCustomers();
+                         loadCanceledOrders();
+                    } else {
+                        alert(response.message);
+                    }
+                },
+                error: function () {
+                    $('#loader').hide();
+                    alert("An error occurred.");
+                }
+            });
+        });
+    });
+</script>

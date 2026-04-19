@@ -1,0 +1,232 @@
+@model List<dotnet_smrs_web_app.Models.OrderReportViewModel>
+@{
+    ViewData["Title"] = "Order Report";
+}
+
+<div class="container mx-auto px-6 py-8">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">Order Report</h1>
+
+    <!-- Search Form -->
+    <div class="bg-white rounded-xl shadow-md p-6 mb-8">
+        <form method="get" class="space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                <!-- Customer Type -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Customer Type</label>
+                    <select name="customerType" id="customerTypeSelect" class="w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                        <option value="">All Types</option>
+                        <option value="1" selected="@(Context.Request.Query["customerType"] == "1")">Patient</option>
+                        <option value="2" selected="@(Context.Request.Query["customerType"] == "2")">Distributor</option>
+                        <option value="3" selected="@(Context.Request.Query["customerType"] == "3")">Customer</option>
+                    </select>
+                </div>
+
+                <!-- Name -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Customer Name</label>
+                    <select name="customerId" id="nameSelect" class="w-full px-4 py-3 border rounded-lg">
+                        <option value="">All Customers</option>
+                    </select>
+                </div>
+
+                <!-- Phone -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Phone</label>
+                    <input type="text" name="phone" value="@Context.Request.Query["phone"]" 
+                           class="w-full px-4 py-3 border rounded-lg" placeholder="98XXXXXXXX" />
+                </div>
+
+                <!-- Pin -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Pin</label>
+                    <input type="text" name="pin" value="@Context.Request.Query["pin"]" 
+                           class="w-full px-4 py-3 border rounded-lg" placeholder="e.g. 110001" />
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4">
+                <button type="submit" class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
+                    Search
+                </button>
+                <a href="/OrderReport" class="px-8 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium">
+                    Clear
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results -->
+    @if (Model.Any())
+    {
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Order_Id</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Order_Date</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Customer name</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">paymentmode</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Gst_Type</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">amount</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Paidamount</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">RemainingAmt</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">ConsignmentNo</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Select</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">Re-Order</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">CancelStatus</th>
+                            <th class="px-6 py-4 text-left text-xs font-bold text-gray-600 uppercase">CancelReason</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @foreach (var item in Model)
+                        {
+                            <tr class="hover:bg-gray-50">
+                                <td class="px-6 py-4 font-medium text-gray-900">
+                                    @item.Order.Order_Id
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Order.Order_Date?.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Customer.Name
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Order.PaymentStatus
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Order.Gst_Type
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.TotalAmount.ToString("0.00")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.PaidAmount.ToString("0.00")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.RemainingAmount.ToString("0.00")
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.ConsignmentNo
+                                </td>
+                                <td class="px-6 py-4">
+                                    <button type="button" onclick="showOrderDetails(@item.Order.Order_Id)" class="px-3 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700">Select</button>
+                                </td>
+                                <td class="px-8 py-4">
+                                    @if (item.Order.CancelStatus != "Cancelled")
+                                    {
+                                        <button onclick="reOrder(@item.Order.Order_Id)" class="px-8 py-1 bg-red-600 text-white text-xs rounded hover:bg-red-700">Re-Order</button>
+                                    }
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Order.CancelStatus
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">
+                                    @item.Order.CancelReason
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <div class="mt-6 flex justify-center space-x-3">
+                @if (ViewBag.CurrentPage > 1)
+                {
+                    <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, customerType = ViewBag.CustomerType, customerId = ViewBag.CustomerId, phone = ViewBag.Phone, orderNo = ViewBag.OrderNo, pin = ViewBag.Pin })" 
+                       class="px-5 py-2 border rounded-lg">Previous</a>
+                }
+                <span class="px-5 py-2 bg-blue-600 text-white rounded-lg">Page @ViewBag.CurrentPage of @ViewBag.TotalPages</span>
+                @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                {
+                    <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, customerType = ViewBag.CustomerType, customerId = ViewBag.CustomerId, phone = ViewBag.Phone, orderNo = ViewBag.OrderNo, pin = ViewBag.Pin })" 
+                       class="px-5 py-2 border rounded-lg">Next</a>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-16 text-gray-500">
+            <p class="text-xl">No orders found</p>
+            <p class="mt-2">Try adjusting your filters</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+    // Load customers when type changes
+    document.getElementById('customerTypeSelect').addEventListener('change', function() {
+        const type = this.value;
+        const select = document.getElementById('nameSelect');
+        select.innerHTML = '<option value="">Loading...</option>';
+
+        if (!type) {
+            select.innerHTML = '<option value="">All Customers</option>';
+            return;
+        }
+
+        fetch(`/OrderReport/GetCustomersByType?userType=${type}`)
+            .then(r => r.json())
+            .then(data => {
+                select.innerHTML = '<option value="">All Customers</option>';
+                data.forEach(c => {
+                    const opt = new Option(`${c.name} (${c.phone})`, c.id);
+                    if (c.id === '@Context.Request.Query["customerId"]') opt.selected = true;
+                    select.appendChild(opt);
+                });
+            });
+    });
+
+    // Trigger on load
+    document.addEventListener('DOMContentLoaded', () => {
+        const type = document.getElementById('customerTypeSelect').value;
+        if (type) document.getElementById('customerTypeSelect').dispatchEvent(new Event('change'));
+    });
+
+    // Modal functions
+    function showOrderDetails(id) {
+        fetch(`/OrderReport/GetOrderDetails?orderId=${id}`)
+            .then(r => r.json())
+            .then(d => {
+                if (d.success) {
+                    alert(`Order: ${d.orderId}\nCustomer: ${d.customerName}\nTotal: ₹${d.netAmount}\nItems: ${d.orderDetails.length}`);
+                    // Replace with real modal later
+                }
+            });
+    }
+
+    function reOrder(id) {
+        if (confirm('Create re-order?')) {
+            fetch(`/OrderReport/ReOrder?orderId=${id}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        alert('Re-order created: #' + d.newOrderId);
+                        location.reload();
+                    }
+                });
+        }
+    }
+
+    function showCancelModal(id) {
+        const reason = prompt('Reason for cancellation:');
+        if (reason) {
+            fetch(`/OrderReport/CancelOrder?orderId=${id}&cancelReason=${encodeURIComponent(reason)}`, { method: 'POST' })
+                .then(r => r.json())
+                .then(d => {
+                    if (d.success) {
+                        alert('Order cancelled');
+                        location.reload();
+                    }
+                });
+        }
+    }
+</script>
+}

@@ -1,0 +1,300 @@
+@model dotnet_smrs_web_app.Models.PatientMaster
+
+@{
+    ViewData["Title"] = "Edit Patient";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Custom styling for Select2 to match Tailwind/Bootstrap inputs */
+    .select2-container .select2-selection--single {
+        height: 42px !important;
+        padding: 6px 12px;
+        border: 1px solid #e5e7eb; /* Tailwind gray-200 */
+        border-radius: 0.375rem; /* Tailwind rounded */
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 28px !important;
+    }
+</style>
+
+<h2 class="text-2xl font-bold mb-6 text-center">EDIT PATIENT</h2>
+
+<!-- EDIT FORM -->
+<form method="post" action="/PatientMaster/Edit" class="bg-white p-6 rounded-lg shadow">
+    <input type="hidden" name="CustomerId" value="@Model.CustomerId" />
+    
+    <div class="grid grid-cols-2 gap-6">
+
+        <!-- Name -->
+        <div>
+            <label class="block font-semibold mb-1">Name</label>
+            <input name="Name" required class="w-full border px-3 py-2 rounded" placeholder="Enter Name Here" 
+                   value="@Model.Name" />
+        </div>
+
+        <!-- Phone -->
+        <div>
+            <label class="block font-semibold mb-1">Phone No</label>
+            <input name="Phone" required class="w-full border px-3 py-2 rounded" placeholder="Enter Phone No" 
+                   value="@Model.Phone" />
+        </div>
+
+        <!-- Email optional -->
+        <div>
+            <label class="block font-semibold mb-1">E-Mail (optional)</label>
+            <input name="Email" class="w-full border px-3 py-2 rounded" placeholder="Enter Email" 
+                   value="@Model.Email" />
+        </div>
+
+        <!-- GST No -->
+        <div>
+            <label class="block font-semibold mb-1">GST (optional)</label>
+            <input name="GSTNo" class="w-full border px-3 py-2 rounded" placeholder="Enter GST No" 
+                   value="@Model.GSTNo" />
+        </div>
+
+        <!-- Address -->
+        <div class="col-span-2">
+            <label class="block font-semibold mb-1">Address</label>
+            <input name="Address" class="w-full border px-3 py-2 rounded" placeholder="Enter Address" 
+                   value="@Model.Address" />
+        </div>
+
+        <!-- State -->
+        <div>
+            <label class="block font-semibold mb-1">State</label>
+            <select id="stateDropdown" name="State" class="w-full border px-3 py-2 rounded">
+                <option value="">--Select State--</option>
+                @foreach (var s in ViewBag.States)
+                {
+                    <option value="@s.state_code" selected="@(s.state_code == Model.State)">@s.state_name</option>
+                }
+            </select>
+        </div>
+
+        <!-- District -->
+        <div>
+            <label class="block font-semibold mb-1">District/City</label>
+            <select id="cityDropdown" name="City" class="w-full border px-3 py-2 rounded">
+                <option value="">--Select City--</option>
+                @if (ViewBag.Cities != null)
+                {
+                    foreach (var city in ViewBag.Cities)
+                    {
+                        <option value="@city.city_code" selected="@(city.city_code == Model.City)">@city.city_name</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <!-- Pin Code with Autocomplete -->
+        <div>
+            <label class="block font-semibold mb-1">Pin Code</label>
+            <input id="pincodeInput" name="Pin" class="w-full border px-3 py-2 rounded" 
+                   placeholder="Start typing pincode..." value="@Model.Pin" />
+            <div id="pincodeSuggestions" class="hidden absolute z-10 w-full bg-white border border-gray-300 rounded mt-1 max-h-60 overflow-y-auto"></div>
+        </div>
+
+        <!-- Post Office (auto-filled or manual) -->
+        <div>
+            <label class="block font-semibold mb-1">Post Office</label>
+            <input id="postofficeInput" name="postoffice" class="w-full border px-3 py-2 rounded" 
+                   placeholder="Enter Post Office" value="@Model.postoffice" />
+        </div>
+
+        <!-- Village -->
+        <div>
+            <label class="block font-semibold mb-1">Village</label>
+            <input name="village" class="w-full border px-3 py-2 rounded" placeholder="Enter Village" 
+                   value="@Model.village" />
+        </div>
+
+        <!-- Rating -->
+        <div>
+            <label class="block font-semibold mb-1">Rating (optional)</label>
+            <select name="Rating" class="w-full border px-3 py-2 rounded">
+                <option value="">--Rating--</option>
+                <option value="Low" selected="@(Model.Rating == "Low")">Low</option>
+                <option value="Medium" selected="@(Model.Rating == "Medium")">Medium</option>
+                <option value="High" selected="@(Model.Rating == "High")">High</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label class="block font-semibold mb-1">Status</label>
+            <select name="Status" class="w-full border px-3 py-2 rounded">
+                <option value="Active" selected="@(Model.Status == "Active")">Active</option>
+                <option value="Inactive" selected="@(Model.Status == "Inactive")">Inactive</option>
+            </select>
+        </div>
+
+        <!-- Aadhaar -->
+        <div>
+            <label class="block font-semibold mb-1">Aadhaar</label>
+            <input name="AadhaarNo" class="w-full border px-3 py-2 rounded" value="@Model.AadhaarNo" />
+        </div>
+
+        <!-- PAN -->
+        <div>
+            <label class="block font-semibold mb-1">PAN No</label>
+            <input name="PanNo" class="w-full border px-3 py-2 rounded" value="@Model.PanNo" />
+        </div>
+    </div>
+
+    <div class="mt-5 flex gap-3">
+        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded shadow">
+            Update
+        </button>
+        <a href="/PatientMaster" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded shadow">
+            Cancel
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2
+            $('#stateDropdown').select2({ placeholder: "--Select State--", allowClear: true });
+            $('#cityDropdown').select2({ placeholder: "--Select City--", allowClear: true });
+
+            // Handle State Change
+            $('#stateDropdown').on('change', function() {
+                var stateCode = $(this).val();
+                var $cityDD = $('#cityDropdown');
+
+                // Clear existing options
+                $cityDD.empty().append('<option value="">--Select City--</option>');
+
+                if (!stateCode) {
+                    $cityDD.trigger('change');
+                    return;
+                }
+
+                // Fetch cities
+                $.ajax({
+                    url: '/PatientMaster/GetCities',
+                    data: { stateCode: stateCode },
+                    success: function(cities) {
+                        if (cities && cities.length > 0) {
+                            cities.forEach(function(c) {
+                                var newOption = new Option(c.name, c.code, false, false);
+                                $cityDD.append(newOption);
+                            });
+                        }
+                        $cityDD.trigger('change');
+                    },
+                    error: function(err) {
+                        console.error("Error fetching cities:", err);
+                    }
+                });
+            });
+        });
+
+        // Pin Code Autocomplete functionality
+        document.getElementById("pincodeInput").addEventListener("input", function() {
+            const searchTerm = this.value.trim();
+            const suggestionsDiv = document.getElementById("pincodeSuggestions");
+            
+            // If it's a full 6-digit pincode, trigger lookup
+            if (searchTerm.length === 6 && !isNaN(searchTerm)) {
+                fetchAddressDetails(searchTerm);
+            }
+
+            // Clear suggestions if search term is too short
+            if (searchTerm.length < 3) {
+                suggestionsDiv.classList.add("hidden");
+                return;
+            }
+            
+            // Fetch matching pincodes
+            fetch(`/PatientMaster/SearchPincodes?searchTerm=${encodeURIComponent(searchTerm)}`)
+                .then(res => res.json())
+                .then(pincodes => {
+                    if (pincodes && pincodes.length > 0) {
+                        suggestionsDiv.innerHTML = '';
+                        suggestionsDiv.classList.remove("hidden");
+                        
+                        pincodes.forEach(p => {
+                            const div = document.createElement("div");
+                            div.className = "px-3 py-2 hover:bg-blue-100 cursor-pointer border-b";
+                            div.textContent = `${p.pincode} - ${p.officename}`;
+                            
+                            div.addEventListener('click', function() {
+                                document.getElementById("pincodeInput").value = p.pincode;
+                                suggestionsDiv.classList.add("hidden");
+                                fetchAddressDetails(p.pincode);
+                            });
+                            
+                            suggestionsDiv.appendChild(div);
+                        });
+                    } else {
+                        suggestionsDiv.classList.add("hidden");
+                    }
+                });
+        });
+
+        function fetchAddressDetails(pincode) {
+            console.log("Fetching external details for:", pincode);
+            const postofficeInput = document.getElementById("postofficeInput");
+            
+            fetch(`/PatientMaster/GetAddressByPincode?pincode=${pincode}`)
+                .then(res => res.json())
+                .then(details => {
+                    if (details && details.success) {
+                        if (details.postOffices && details.postOffices.length > 0) {
+                            postofficeInput.value = details.postOffices[0];
+                        }
+
+                        if (details.stateCode) {
+                            $('#stateDropdown').val(details.stateCode).trigger('change');
+                            
+                            setTimeout(() => {
+                                if (details.cityCode) {
+                                    if ($('#cityDropdown option[value="' + details.cityCode + '"]').length > 0) {
+                                        $('#cityDropdown').val(details.cityCode).trigger('change');
+                                    } else {
+                                        var newOption = new Option(details.city, details.cityCode, true, true);
+                                        $('#cityDropdown').append(newOption).trigger('change');
+                                    }
+                                }
+                            }, 500);
+                        }
+                    }
+                })
+                .catch(err => console.error("Error fetching external address:", err));
+        }
+
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#pincodeInput') && !e.target.closest('#pincodeSuggestions')) {
+                document.getElementById('pincodeSuggestions').classList.add('hidden');
+            }
+        });
+
+        // Also hide suggestions when pressing Enter or Tab
+        document.getElementById("pincodeInput").addEventListener("keydown", function(e) {
+            if (e.key === 'Enter' || e.key === 'Tab') {
+                document.getElementById('pincodeSuggestions').classList.add('hidden');
+            }
+        });
+    </script>
+
+    <style>
+        #pincodeInput {
+            position: relative;
+        }
+        #pincodeSuggestions {
+            position: absolute;
+            z-index: 1000;
+        }
+    </style>
+}

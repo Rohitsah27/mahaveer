@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>dotnet_smrs_web_app</RootNamespace>
+
+    <!-- ✅ CRITICAL Razor settings -->
+    <RazorCompileOnPublish>false</RazorCompileOnPublish>
+    <RazorCompileOnBuild>false</RazorCompileOnBuild>
+    <PreserveCompilationContext>true</PreserveCompilationContext>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="refrence\**" />
+    <Content Remove="refrence\**" />
+    <EmbeddedResource Remove="refrence\**" />
+    <None Remove="refrence\**" />
+
+    <Compile Remove="SMRS\**" />
+    <Content Remove="SMRS\**" />
+    <EmbeddedResource Remove="SMRS\**" />
+    <None Remove="SMRS\**" />
+
+    <Compile Remove="publish_crm\**" />
+    <Content Remove="publish_crm\**" />
+    <EmbeddedResource Remove="publish_crm\**" />
+    <None Remove="publish_crm\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="8.0.0" />
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="8.0.0" />
+
+    <!-- ✅ REQUIRED -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="9.0.0-preview.6.*" />
+  </ItemGroup>
+
+  <!-- ✅ Force Views to publish -->
+  <ItemGroup>
+    <None Update="Views\**\*.cshtml">
+      <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,209 @@
+@model dotnet_smrs_web_app.Models.InvoicePrintVM
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Invoice @Model.InvoiceNo</title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.1.1/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <style>
+        #invoice { padding: 10px; }
+        .invoice { position: relative; background-color: #FFF; min-height: 680px; padding: 10px; }
+        .invoice header { padding: 5px 0; margin-bottom: 10px; border-bottom: 1px solid #3989c6; font-size: 18px; }
+        .invoice .company-details { text-align: right; }
+        .invoice .invoice-details { text-align: right; }
+        .invoice .invoice-details .invoice-id { margin-top: 0; color: #3989c6; }
+        .invoice table { width: 100%; border-collapse: collapse; border-spacing: 0; margin-bottom: 10px; }
+        .invoice table td, .invoice table th { padding: 5px; background: #eee; border-bottom: 1px solid #fff; font-size: 14px; }
+        .invoice table th { white-space: nowrap; font-weight: 400; font-size: 15px; }
+        .invoice table td h3 { margin: 0; font-weight: 400; color: #3989c6; font-size: 1.1em; }
+        .invoice table .qty, .invoice table .total, .invoice table .unit { text-align: right; font-size: 1.1em; }
+        .invoice table .no { color: #fff; font-size: 1.4em; background: #3989c6; }
+        .invoice table .unit { background: #ddd; }
+        .invoice table .total { background: #3989c6; color: #fff; }
+        .invoice table tfoot td { background: 0 0; border-bottom: none; white-space: nowrap; text-align: right; padding: 5px 10px; font-size: 1.1em; border-top: 1px solid #aaa; }
+        .invoice table tfoot tr:last-child td { color: #3989c6; font-size: 1.2em; border-top: 1px solid #3989c6; }
+        .invoice footer { width: 100%; text-align: center; color: #777; border-top: 1px solid #aaa; padding: 5px 0; }
+        
+        @@media print {
+            .invoice { font-size: 12px !important; overflow: hidden !important; padding: 5px 15px !important; }
+            #invoice { padding: 5px 15px !important; }
+            .invoice footer { position: relative; margin-top: 10px; page-break-inside: avoid; }
+            .hidden-print { display: none !important; }
+            @@page { size: A4 portrait; margin: 5mm; }
+        }
+    </style>
+</head>
+<body>
+    <div id="invoice">
+        <div class="toolbar hidden-print">
+            <div class="text-right">
+                <button id="printInvoice" class="btn btn-info" onclick="window.print();"><i class="fa fa-print"></i> Print</button>
+                <a href="@Url.Action("Index", "Invoice")" class="btn btn-info">Cancel</a>
+            </div>
+            <hr>
+        </div>
+        <div class="invoice overflow-auto">
+            <div style="min-width: 600px">
+                <header>
+                    <div class="row">
+                        <div class="col">
+                            <div class="address">GSTIN : 09ABRPJ1782E1ZE</div>
+                            <div class="address">MAHAVEER RELIEF SOCIETY</div>
+                            <div class="address">Mob - 7895435685</div>
+                        </div>
+                        <div class="col company-details">
+                            <div class="address">
+                                <!-- <h3>SMRS</h3> -->
+                                <!-- <img src="~/assets/qr1.jpg" alt="QR Code" style="height:auto;width:150px;" /> -->
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row">
+                        <div class="col">
+                            <div class="address">Invoice No : @Model.InvoiceNo</div>
+                            <div class="address">Invoice Date : @Model.InvoiceDate.ToString("dd/MMM/yyyy")</div>
+                            <div class="address">State : Uttarpradesh</div>
+                        </div>
+                        <div class="col company-details">
+                            <div class="address">Payment Mode : @Model.PaymentMode</div>
+                        </div>
+                    </div>
+                </header>
+                <main>
+                    <center>
+                        <h2 class="invoice-id" style="text-align:center">Details of Receiver Bill</h2>
+                    </center>
+                    <div class="row contacts">
+                        <div class="col invoice-to" style="font-size:18px; margin-bottom:10px;">
+                            <div class="text-gray-light">Name : @Model.CustomerName</div>
+                            <div class="address">Address : @Model.CustomerAddress</div>
+                            <div class="address">Phone : @Model.CustomerMobile</div>
+                            <div class="address">State : @Model.CustomerState</div>
+                            <!-- <div class="address">Remark : @Model.Remark</div> -->
+                        </div>
+                        <div class="col invoice-details"></div>
+                    </div>
+                    
+                    <div class="container-fluid">
+                        <table class="table table-bordered table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Sn.</th>
+                                    <th>Item Name</th>
+                                    <th>Prescription</th>
+                                    <th>Quantity</th>
+                                    <th>Price</th>
+                                    <th>Total Basic</th>
+                                    @if(Model.GstType == "Gst")
+                                    {
+                                        <th>SGST %</th>
+                                        <th>SGST Val</th>
+                                        <th>CGST %</th>
+                                        <th>CGST Val</th>
+                                        <th>IGST %</th>
+                                        <th>IGST Val</th>
+                                    }
+                                    <th>Total Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>@item.SrNo</td>
+                                        <td>@item.ItemName</td>
+                                        <td>@item.Prescription</td>
+                                        <td>@item.Quantity</td>
+                                        <td>@item.UnitPrice.ToString("0.00")</td>
+                                        <td>@item.TotalBasic.ToString("0.00")</td>
+                                        @if(Model.GstType == "Gst")
+                                        {
+                                            <td>@item.SGSTPer.ToString("0.00")</td>
+                                            <td>@item.SGSTVal.ToString("0.00")</td>
+                                            <td>@item.CGSTPer.ToString("0.00")</td>
+                                            <td>@item.CGSTVal.ToString("0.00")</td>
+                                            <td>@item.IGSTPer.ToString("0.00")</td>
+                                            <td>@item.IGSTVal.ToString("0.00")</td>
+                                        }
+                                        <td>@item.TotalAmount.ToString("0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="row">
+                            <div class="col-md-8"></div>
+                            <div class="col-md-4">
+                                <table class="table table-bordered">
+                                    <tr>
+                                        <td style="font-size:medium; text-align:right">Amount :</td>
+                                        <td style="font-size:medium; text-align:right">@Model.TotalBeforeTax.ToString("0.00")</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:medium; text-align:right">Discount :</td>
+                                        <td style="font-size:medium; text-align:right">@Model.Discount.ToString("0.00")</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:medium; text-align:right">Shipping Charges :</td>
+                                        <td style="font-size:medium; text-align:right">@Model.ShippingCharge.ToString("0.00")</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-size:medium; text-align:right"><h4>Grand Total :</h4></td>
+                                        <td style="font-size:medium; text-align:right"><h4>@Model.GrandTotal.ToString("0.00")</h4></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="notices" style="margin-bottom:20px;">
+                         <div><h5>@Model.AmountInWords Only</h5></div>
+                    </div>
+                </main>
+                
+                <div class="row contacts">
+                    <div class="col invoice-to">
+                        <div class="text-gray-light"><h5><I>Terms & Conditions :</I></h5></div><hr/>
+                        <div class="address" style="font-size:18px;">
+                            1- Goods once sold will not be taken back .<br/>
+                            2- All disputes subject to Etawah jurisdiction only .<br/>
+                            3- Interest @@ 24% will be charged if bill not paid on presentation<br/>
+                            4- E & O.E
+                        </div>
+                    </div>
+                    <div class="col invoice-to">
+                        <div class="text-gray-light"><h5><I>Bank Details</I></h5></div><hr/>
+                        <div class="address" style="font-size:18px;">
+                            Bank Name : State bank of India<br/>
+                            Branch : Pakka Bagh ,Etawah<br/>
+                            A/c no : 37136580255<br/>
+                            IFSC Code : SBIN0016721<br/>
+                            Account holder name : Mahaveer Relief Society
+                        </div>
+                    </div>
+                    <div class="col invoice-to">
+                        <div class="text-gray-light"><h5><I>QR Code</I></h5></div><hr/>
+                        <img src="~/assets/qr1.jpg" alt="QR Code" style="height:auto;width:150px;" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        console.log('[InvoicePrint] InvoiceId:', '@Model.InvoiceId');
+        console.log('[InvoicePrint] InvoiceNo:', '@Model.InvoiceNo');
+        console.log('[InvoicePrint] TotalBeforeTax:', '@Model.TotalBeforeTax');
+        console.log('[InvoicePrint] TotalTax:', '@Model.TotalTax');
+        console.log('[InvoicePrint] Discount:', '@Model.Discount');
+        console.log('[InvoicePrint] ShippingCharge:', '@Model.ShippingCharge');
+        console.log('[InvoicePrint] GrandTotal:', '@Model.GrandTotal');
+        console.log('[InvoicePrint] GstType:', '@Model.GstType');
+    </script>
+</body>
+</html>

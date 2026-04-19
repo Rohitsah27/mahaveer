@@ -1,0 +1,42 @@
+@model List<dotnet_smrs_web_app.Models.Unit>
+
+<h2 class="text-2xl font-bold text-center mb-6">UNIT MASTER</h2>
+
+<form method="post" action="/UnitMaster/Create"
+      class="bg-white p-6 rounded shadow mb-6">
+
+<label class="font-semibold">Unit Name</label>
+<input name="Unit_Name"
+       class="w-full border px-3 py-2 rounded"
+       required />
+
+<button class="mt-4 bg-blue-600 text-white px-6 py-2 rounded">
+Submit
+</button>
+</form>
+
+<table class="min-w-full bg-white shadow rounded">
+<thead class="bg-blue-200">
+<tr>
+<th class="border px-3 py-2">Id</th>
+<th class="border px-3 py-2">Name</th>
+<th class="border px-3 py-2">Status</th>
+<th class="border px-3 py-2">Edit</th>
+</tr>
+</thead>
+
+<tbody>
+@foreach (var u in Model)
+{
+<tr>
+<td class="border px-3 py-1">@u.Unit_id</td>
+<td class="border px-3 py-1">@u.Unit_Name</td>
+<td class="border px-3 py-1">@u.Unit_Status</td>
+<td class="border px-3 py-1">
+<a href="/UnitMaster/Edit/@u.Unit_id"
+class="bg-blue-600 text-white px-3 py-1 rounded">Edit</a>
+</td>
+</tr>
+}
+</tbody>
+</table>

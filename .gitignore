@@ -1,0 +1,34 @@
+# Database files (causes Permission Denied if locked)
+*.mdf
+*.ldf
+*.bak
+backup/
+backup-sql/
+backup_17-04-26/
+
+# Keys and Sensitive Info
+*.pem
+
+# .NET / VS Build Artifacts
+bin/
+obj/
+publish/
+publish_crm/
+.vs/
+MahaveerRelief v4/MahaveerReliefAPI/bin/
+MahaveerRelief v4/MahaveerReliefAPI/obj/
+dotnet crm 1.0v/bin/
+dotnet crm 1.0v/obj/
+dotnet crm 2.0v/bin/
+dotnet crm 2.0v/obj/
+
+# Node/Vite Build Artifacts
+node_modules/
+dist/
+MahaveerRelief v4/client/node_modules/
+MahaveerRelief v4/client/dist/
+
+# OS/Other
+.DS_Store
+Thumbs.db
+desktop.ini

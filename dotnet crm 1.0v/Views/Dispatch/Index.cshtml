@@ -1,0 +1,486 @@
+@model dotnet_smrs_web_app.Models.DispatchViewModel
+@{
+    ViewData["Title"] = "Order Dispatch";
+}
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<h2 class="text-2xl font-bold text-center mb-6">Order Dispatch Module</h2>
+
+<!-- ================= DISPATCH FORM ================= -->
+<form id="dispatchForm" class="bg-white p-6 rounded shadow mb-8">
+
+    <div class="grid grid-cols-3 gap-4">
+
+        <!-- CUSTOMER TYPE -->
+        <div>
+            <label class="font-semibold">Customer Type</label>
+            <input type="hidden" name="D_Id" id="D_Id" value="0" />
+            <select id="customerType" name="CustomerType" class="w-full border px-3 py-2 rounded">
+                <option value="">-- Select Type --</option>
+                <option value="Customer">Customer</option>
+                <option value="Patient">Patient</option>
+                <option value="Distributor">Distributor</option>
+            </select>
+        </div>
+
+        <!-- NAME -->
+        <div>
+            <label class="font-semibold">Name</label>
+            <select id="personDropdown" class="w-full border px-3 py-2 rounded">
+                <option value="">-- Select Name --</option>
+            </select>
+        </div>
+
+        <!-- ORDER NO -->
+        <div>
+            <label class="font-semibold">Order No</label>
+            <select name="Order_Id" id="orderDropdown"
+                    class="w-full border px-3 py-2 rounded">
+                <option value="">-- Select Order --</option>
+            </select>
+        </div>
+
+
+        <!-- DATE -->
+        <div>
+            <label class="font-semibold">Dispatch Date</label>
+            <input type="date"
+                   id="D_Date"
+                   name="D_Date"
+                   value="@Model.D_Date.ToString("yyyy-MM-dd")"
+                   class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- SEND BY -->
+        <div>
+            <label class="font-semibold">Send By</label>
+            <select name="Send_By" id="Send_By" class="w-full border px-3 py-2 rounded">
+                <option value="Postal">Postal</option>
+                <option value="Courier">Courier</option>
+            </select>
+        </div>
+
+        <!-- POSTAL / COURIER NAME -->
+        <div>
+            <label class="font-semibold">Postal / Courier Name</label>
+            <input name="Sender_Name"
+                   id="Sender_Name"
+                   placeholder="Post Office / DTDC / BlueDart"
+                   class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- CONSIGNMENT -->
+        <div>
+            <label class="font-semibold">Consignment No</label>
+            <input name="consignment_No"
+                   id="consignment_No"
+                   placeholder="Tracking Number"
+                   class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- TRACKING URL -->
+        <div class="col-span-2">
+            <label class="font-semibold">Tracking URL</label>
+            <input name="Sender_Url"
+                   id="Sender_Url"
+                   placeholder="https://postoffice.gov.in/track"
+                   class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- REMARK -->
+        <div>
+            <label class="font-semibold">Remark</label>
+            <input name="Remark"
+                   id="Remark"
+                   placeholder="Dispatched successfully"
+                   class="w-full border px-3 py-2 rounded" />
+        </div>
+    </div>
+
+    <div class="mt-6 text-center">
+        <button type="submit" id="btnSave"
+                class="bg-green-600 text-white px-8 py-2 rounded">
+            Dispatch Order
+        </button>
+        <button type="button" onclick="resetForm()"
+                class="bg-gray-500 text-white px-8 py-2 rounded ml-2">
+            Clear
+        </button>
+    </div>
+</form>
+
+<!-- ================= SEARCH ================= -->
+<div class="flex justify-between items-center mb-3">
+    <h3 class="text-xl font-semibold">Dispatched Orders</h3>
+    <div class="flex gap-2">
+        <select id="typeFilter" onchange="performSearch()" class="border px-3 py-2 rounded text-sm font-medium bg-white">
+            <option value="All" selected="@(Model.SelectedCustomerType == "All")">All Types</option>
+            <option value="Customer" selected="@(Model.SelectedCustomerType == "Customer")">Customer</option>
+            <option value="Distributor" selected="@(Model.SelectedCustomerType == "Distributor")">Distributor</option>
+            <option value="Patient" selected="@(Model.SelectedCustomerType == "Patient")">Patient</option>
+        </select>
+        <input id="searchBox"
+               value="@Model.SearchTerm"
+               placeholder="Search consignment / courier..."
+               class="border px-3 py-2 rounded w-72" />
+        <button onclick="performSearch()" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+    </div>
+</div>
+
+<!-- ================= DISPATCH TABLE ================= -->
+<div class="overflow-x-auto">
+    <table class="w-full border text-sm">
+        <thead class="bg-gray-200">
+            <tr>
+                <th class="border px-2 py-1">Id</th>
+                <th class="border px-2 py-1">Order_Id</th>
+                <th class="border px-2 py-1">CustomerType</th>
+                <th class="border px-2 py-1">Name</th>
+                <th class="border px-2 py-1">Date</th>
+                <th class="border px-2 py-1">Send_By</th>
+                <th class="border px-2 py-1">Postal/courier Name</th>
+                <th class="border px-2 py-1">Sender_Url</th>
+                <th class="border px-2 py-1">Consignment_No</th>
+                <th class="border px-2 py-1">Remark</th>
+                <th class="border px-2 py-1">Edit</th>
+            </tr>
+        </thead>
+        <tbody id="dispatchTable">
+            @foreach (var d in Model.DispatchListItems ?? new List<dotnet_smrs_web_app.Models.DispatchListItem>())
+            {
+                <tr>
+                    <td class="border px-2">@d.D_Id</td>
+                    <td class="border px-2">@d.Order_Id</td>
+                    <td class="border px-2">@d.CustomerType</td>
+                    <td class="border px-2">@d.Name</td>
+                    <td class="border px-2">@d.D_Date.ToShortDateString()</td>
+                    <td class="border px-2">@d.Send_By</td>
+                    <td class="border px-2">@d.Sender_Name</td>
+                    <td class="border px-2">
+                        @if (!string.IsNullOrEmpty(d.Sender_Url))
+                        {
+                            var url = d.Sender_Url.ToLower().StartsWith("http") ? d.Sender_Url : "https://" + d.Sender_Url;
+                            <a href="@url" target="_blank" class="text-blue-600 hover:underline">@d.Sender_Url</a>
+                        }
+                    </td>
+                    <td class="border px-2">@d.Consignment_No</td>
+                    <td class="border px-2">@d.Remark</td>
+                    <td class="border px-2 text-center">
+                        <button onclick="editDispatch(@d.D_Id)"
+                                class="text-blue-600 mr-2 font-bold">
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- ================= PAGINATION ================= -->
+<div class="flex justify-between items-center mt-4 bg-white p-3 rounded shadow-sm border">
+    <div class="text-sm text-gray-600">
+        Showing @(((Model.CurrentPage - 1) * Model.PageSize) + 1) to @(Math.Min(Model.CurrentPage * Model.PageSize, Model.TotalCount)) of @Model.TotalCount entries
+    </div>
+    <div class="flex gap-1">
+         @if (Model.CurrentPage > 1)
+         {
+             <a href="@Url.Action("Index", "Dispatch", new { page = Model.CurrentPage - 1, search = Model.SearchTerm, pageSize = Model.PageSize, customerType = Model.SelectedCustomerType })" 
+                class="px-3 py-1 border rounded hover:bg-gray-100 text-blue-600">Previous</a>
+         }
+         
+         @for (int i = 1; i <= Model.TotalPages; i++)
+         {
+             if (i == Model.CurrentPage)
+             {
+                 <span class="px-3 py-1 border rounded bg-blue-600 text-white">@i</span>
+             }
+             else if (i <= 3 || i >= Model.TotalPages - 2 || (i >= Model.CurrentPage - 1 && i <= Model.CurrentPage + 1))
+             {
+                 <a href="@Url.Action("Index", "Dispatch", new { page = i, search = Model.SearchTerm, pageSize = Model.PageSize, customerType = Model.SelectedCustomerType })" 
+                    class="px-3 py-1 border rounded hover:bg-gray-100 text-blue-600">@i</a>
+             }
+             else if (i == 4 || i == Model.TotalPages - 3)
+             {
+                 <span class="px-2 py-1">...</span>
+             }
+         }
+ 
+         @if (Model.CurrentPage < Model.TotalPages)
+         {
+             <a href="@Url.Action("Index", "Dispatch", new { page = Model.CurrentPage + 1, search = Model.SearchTerm, pageSize = Model.PageSize, customerType = Model.SelectedCustomerType })" 
+                class="px-3 py-1 border rounded hover:bg-gray-100 text-blue-600">Next</a>
+         }
+     </div>
+    <div>
+        <select onchange="changePageSize(this.value)" class="border rounded px-2 py-1 text-sm">
+            <option value="10" selected="@(Model.PageSize == 10)">10 per page</option>
+            <option value="20" selected="@(Model.PageSize == 20)">20 per page</option>
+            <option value="50" selected="@(Model.PageSize == 50)">50 per page</option>
+            <option value="100" selected="@(Model.PageSize == 100)">100 per page</option>
+        </select>
+    </div>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+$(document).ready(function() {
+    $('#personDropdown').select2({
+        placeholder: "-- Select Name --",
+        allowClear: true,
+        width: '100%'
+    });
+    $('#orderDropdown').select2({
+        placeholder: "-- Select Order --",
+        allowClear: true,
+        width: '100%'
+    });
+});
+
+const customerType = document.getElementById("customerType");
+const personDropdown = document.getElementById("personDropdown");
+const orderDropdown = document.getElementById("orderDropdown");
+
+/* LOAD NAMES */
+customerType.addEventListener("change", () => {
+    // Show loading state immediately in the dropdown
+    personDropdown.innerHTML = '<option value="">Loading...</option>';
+    orderDropdown.innerHTML = '<option value="">-- Select Order --</option>';
+    
+    // Refresh Select2 to show the loading option
+    $('#personDropdown').select2({ width: '100%' });
+    $('#orderDropdown').select2({ width: '100%' });
+    
+    // Optional: disable the dropdown during loading
+    personDropdown.disabled = true;
+
+    fetch(`/Dispatch/GetPersons?type=${customerType.value}`)
+        .then(r => r.json())
+        .then(data => {
+            let html = '<option value="">-- Select Name --</option>';
+            if (data && data.length > 0) {
+                data.forEach(x => {
+                    html += `<option value="${x.customerId}">${x.name}</option>`;
+                });
+            }
+            personDropdown.innerHTML = html;
+
+            // Re-enable and refresh Select2 with new data
+            personDropdown.disabled = false;
+            $('#personDropdown').select2({
+                placeholder: "-- Select Name --",
+                allowClear: true,
+                width: '100%'
+            });
+            $('#orderDropdown').select2({
+                placeholder: "-- Select Order --",
+                allowClear: true,
+                width: '100%'
+            });
+        })
+        .catch(err => {
+            personDropdown.disabled = false;
+            personDropdown.innerHTML = '<option value="">Error loading names</option>';
+            $('#personDropdown').select2({ width: '100%' });
+        });
+});
+
+/* LOAD ORDERS */
+$('#personDropdown').on('change', () => {
+    orderDropdown.innerHTML = '<option value="">Loading...</option>';
+
+    // Debugging: Ensure values are correct
+    console.log("Loading orders for CustomerId:", personDropdown.value, "Type:", customerType.value);
+
+    fetch(`/Dispatch/GetOrdersByCustomer?customerId=${personDropdown.value}&type=${customerType.value}`)
+        .then(r => r.json())
+        .then(data => {
+            console.log("Orders received:", data); // Debug log
+
+            let html = '<option value="">-- Select Order --</option>';
+
+            if (data && data.length > 0) {
+                data.forEach(o => {
+                    html += `<option value="${o.order_Id}">${o.orderText}</option>`;
+                });
+            } else {
+                 html = '<option value="">No Pending Orders Found</option>';
+            }
+            orderDropdown.innerHTML = html;
+
+            // Refresh Select2
+            $('#orderDropdown').select2({
+                placeholder: "-- Select Order --",
+                allowClear: true,
+                width: '100%'
+            });
+        })
+        .catch(err => {
+            console.error("Error fetching orders:", err);
+            orderDropdown.innerHTML = '<option value="">Error loading orders</option>';
+            $('#orderDropdown').select2({
+                placeholder: "-- Select Order --",
+                allowClear: true,
+                width: '100%'
+            });
+        });
+});
+
+
+/* SAVE DISPATCH */
+document.getElementById("dispatchForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    fetch("/Dispatch/Save", {
+        method: "POST",
+        body: new FormData(this)
+    })
+    .then(r => r.json())
+    .then(d => {
+        alert(d.message);
+        if (d.success) location.reload();
+    })
+    .catch(err => alert(err));
+});
+
+/* DELETE */
+function deleteDispatch(id) {
+    if (!confirm("Are you sure to delete this dispatch?")) return;
+
+    fetch("/Dispatch/Delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "id=" + id
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d) location.reload();
+    });
+}
+
+
+/* SEARCH & PAGINATION */
+ function performSearch() {
+     const search = document.getElementById("searchBox").value;
+     const type = document.getElementById("typeFilter").value;
+     const pageSize = "@Model.PageSize";
+     const baseUrl = "@Url.Action("Index", "Dispatch")";
+     location.href = `${baseUrl}?search=${encodeURIComponent(search)}&page=1&pageSize=${pageSize}&customerType=${type}`;
+ }
+ 
+ function changePageSize(size) {
+     const search = document.getElementById("searchBox").value;
+     const type = document.getElementById("typeFilter").value;
+     const baseUrl = "@Url.Action("Index", "Dispatch")";
+     location.href = `${baseUrl}?search=${encodeURIComponent(search)}&page=1&pageSize=${size}&customerType=${type}`;
+ }
+
+document.getElementById("searchBox").addEventListener("keypress", function (e) {
+    if (e.key === "Enter") {
+        performSearch();
+    }
+});
+
+
+
+/* EDIT */
+function editDispatch(id) {
+    fetch(`/Dispatch/GetDispatch?id=${id}`)
+        .then(r => r.json())
+        .then(d => {
+            if (!d) {
+                alert("Could not load dispatch details.");
+                return;
+            }
+
+            // Populate simple fields
+            document.getElementById("D_Id").value = d.d_Id;
+            document.getElementById("D_Date").value = d.d_Date;
+            document.getElementById("Send_By").value = d.send_By;
+            document.getElementById("Sender_Name").value = d.sender_Name;
+            document.getElementById("consignment_No").value = d.consignment_No;
+            document.getElementById("Sender_Url").value = d.sender_Url;
+            document.getElementById("Remark").value = d.remark;
+            
+            // Populate Dropdowns (Chain)
+            // 1. Set Customer Type
+            customerType.value = d.customerType;
+            
+            // 2. Trigger change to load Names
+            fetch(`/Dispatch/GetPersons?type=${d.customerType}`)
+                .then(r => r.json())
+                .then(data => {
+                    let html = '<option value="">-- Select Name --</option>';
+                    data.forEach(x => {
+                        html += `<option value="${x.customerId}">${x.name}</option>`;
+                    });
+                    personDropdown.innerHTML = html;
+                    
+                    // 3. Set Customer ID
+                    personDropdown.value = d.customerId;
+                    $('#personDropdown').select2({
+                         placeholder: "-- Select Name --",
+                         allowClear: true,
+                         width: '100%'
+                    });
+
+                    // 4. Trigger change to load Orders
+                    fetch(`/Dispatch/GetOrdersByCustomer?customerId=${d.customerId}&type=${d.customerType}`)
+                        .then(r => r.json())
+                        .then(orders => {
+                            let orderHtml = '<option value="">-- Select Order --</option>';
+                            
+                            // Check if our order is in the list
+                            let found = false;
+                            orders.forEach(o => {
+                                orderHtml += `<option value="${o.order_Id}">${o.orderText}</option>`;
+                                if(o.order_Id == d.order_Id) found = true;
+                            });
+                            
+                            // If not found (because it's already dispatched), append it manually
+                            if (!found) {
+                                orderHtml += `<option value="${d.order_Id}">${d.order_Id} (Selected)</option>`;
+                            }
+                            
+                            orderDropdown.innerHTML = orderHtml;
+                            
+                            // 5. Set Order ID
+                            orderDropdown.value = d.order_Id;
+                            $('#orderDropdown').select2({
+                                 placeholder: "-- Select Order --",
+                                 allowClear: true,
+                                 width: '100%'
+                            });
+                        });
+                });
+
+            document.getElementById("btnSave").innerText = "Update Dispatch";
+            window.scrollTo(0,0);
+        });
+}
+
+function resetForm() {
+    document.getElementById("dispatchForm").reset();
+    document.getElementById("D_Id").value = "0";
+    document.getElementById("btnSave").innerText = "Dispatch Order";
+    personDropdown.innerHTML = '<option value="">-- Select Name --</option>';
+    orderDropdown.innerHTML = '<option value="">-- Select Order --</option>';
+
+    // Reset Select2
+    $('#personDropdown').select2({
+        placeholder: "-- Select Name --",
+        allowClear: true,
+        width: '100%'
+    });
+    $('#orderDropdown').select2({
+        placeholder: "-- Select Order --",
+        allowClear: true,
+        width: '100%'
+    });
+}
+</script>

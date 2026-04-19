@@ -1,0 +1,330 @@
+@{
+    ViewData["Title"] = "Payment Form";
+}
+
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12 text-center">
+            <h1 class="text-3xl font-bold">Payment Form</h1>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Customer Type</label>
+                    <select class="form-select" id="ddlUserType">
+                        <option value="">Select User Type</option>
+                        <option value="1">Patient</option>
+                        <option value="2">Distributor</option>
+                        <option value="3">Customer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Name (Distributor / Customer / Patient)</label>
+                    <select class="form-select" id="ddlCustomer"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Order No</label>
+                    <select class="form-select" id="ddlOrder"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Amount</label>
+                    <input type="text" class="form-control" id="txtAmt" value="0" readonly />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Receive Amount</label>
+                    <input type="number" class="form-control" id="txtRecvAmt" value="0" min="0" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Payment Mode</label>
+                    <select class="form-select" id="ddlPaymentMode">
+                        <option value="">Select Mode</option>
+                        <option value="Cash">Cash</option>
+                        <option value="cheque">Cheque</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Money Order">Money Order</option>
+                    </select>
+                </div>
+                <div class="col-md-6" id="accountPanel">
+                    <label class="form-label fw-bold">Account No</label>
+                    <select class="form-select" id="ddlAccount"></select>
+                </div>
+                <div class="col-md-6" id="chequePanel">
+                    <label class="form-label fw-bold">Cheque/MoneyOrder/BankTransfer No</label>
+                    <input type="text" class="form-control" id="txtChequeNo" maxlength="30" />
+                    <label class="form-label fw-bold mt-2">Cheque/MoneyOrder/BankTransfer Date</label>
+                    <input type="date" class="form-control" id="txtChequeDate" />
+                </div>
+            </div>
+            <div class="mt-3">
+                <button class="btn btn-primary" id="btnSubmit">Submit</button>
+                <a class="btn btn-danger" href="/">Back</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Customer Type</label>
+                    <select class="form-select" id="ddlUserTypeSearch">
+                        <option value="">Select User Type</option>
+                        <option value="1">Patient</option>
+                        <option value="2">Distributor</option>
+                        <option value="3">Customer</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Name (Distributor / Customer / Patient)</label>
+                    <select class="form-select" id="ddlCustomerSearch"></select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold">Order No</label>
+                    <select class="form-select" id="ddlOrderSearch"></select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Cheque/MoneyOrder/BankTransfer No</label>
+                    <input type="text" class="form-control" id="txtChequeNoSearch" />
+                </div>
+                <div class="col-md-6 align-self-end">
+                    <button class="btn btn-secondary" id="btnSearch">Search</button>
+                </div>
+            </div>
+
+            <div class="table-responsive mt-3">
+                <div id="gridLoader" style="display:none;position:absolute;z-index:10;inset:auto 0 0 0;height:40px;line-height:40px;text-align:center;background:rgba(255,255,255,0.8);border-top:1px solid #eee">Loading...</div>
+                <table class="table table-bordered table-striped" id="gridPayment">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Id</th>
+                            <th>Order No</th>
+                            <th>Customer Name</th>
+                            <th>Payment Date</th>
+                            <th>Payment Amount</th>
+                            <th>Account_No</th>
+                            <th>Payment_Mode</th>
+                            <th>Cheque/order/Transfer No</th>
+                            <th>Cheque/order/Transfer Date</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+$(document).ready(function () {
+
+    // ================= PAYMENT FORM =================
+
+    $('#ddlCustomer').select2({
+        placeholder: 'Search Name',
+        width: '100%'
+    });
+
+    $('#ddlOrder').select2({
+        placeholder: 'Search Order No',
+        width: '100%'
+    });
+
+    // ================= SEARCH SECTION =================
+
+    $('#ddlCustomerSearch').select2({
+        placeholder: 'Search Name',
+        width: '100%'
+    });
+
+    $('#ddlOrderSearch').select2({
+        placeholder: 'Search Order No',
+        width: '100%'
+    });
+
+});
+</script>
+
+<script>
+    function togglePanels() {
+        var mode = $('#ddlPaymentMode').val();
+        if (mode === 'Cash') {
+            $('#accountPanel').hide();
+            $('#chequePanel').show();
+            $('#txtChequeNo').val('');
+            $('#txtChequeDate').val('');
+        } else if (mode === 'Money Order') {
+            $('#accountPanel').hide();
+            $('#chequePanel').show();
+        } else {
+            $('#accountPanel').show();
+            $('#chequePanel').show();
+        }
+    }
+
+  function loadCustomers(type, target) {
+    $(target).empty().append('<option value="">Select an Option</option>');
+    if (!type) return;
+
+    $.get('/PaymentForm/GetCustomers?userType=' + type, function (res) {
+        if (res.success) {
+            res.items.forEach(function (it) {
+                $(target).append('<option value="' + it.id + '">' + it.text + '</option>');
+            });
+        }
+        $(target).trigger('change.select2'); // ✅ REQUIRED
+    });
+}
+
+
+   function loadOrders(customerId, target, onlyPending) {
+    $(target).empty().append('<option value="">Select an Option</option>');
+    if (!customerId) return;
+
+    $.get('/PaymentForm/GetOrders?customerId=' + customerId + '&onlyPending=' + (onlyPending ? 'true' : 'false'), function (res) {
+        if (res.success) {
+            res.items.forEach(function (it) {
+                $(target).append('<option value="' + it.id + '">' + it.text + '</option>');
+            });
+        }
+        $(target).trigger('change.select2'); // ✅ REQUIRED
+    });
+}
+
+
+    function loadAccounts() {
+        $('#ddlAccount').empty().append('<option value=\"\">--Select AccountNo--</option>');
+        $.get('/PaymentForm/GetAccounts', function (res) {
+            if (res.success) {
+                res.items.forEach(function (it) {
+                    $('#ddlAccount').append('<option value=\"' + it.id + '\">' + it.text + '</option>');
+                });
+            }
+        });
+    }
+
+    function loadAmount(orderId) {
+        $('#txtAmt').val('0');
+        if (!orderId) return;
+        $.get('/PaymentForm/GetAmount?orderId=' + orderId, function (res) {
+            if (res.success) {
+                $('#txtAmt').val(Number(res.pending ?? res.total).toFixed(2));
+            }
+        });
+    }
+
+    function searchPayments() {
+        var ut = $('#ddlUserTypeSearch').val() || '';
+        var cid = $('#ddlCustomerSearch').val() || '';
+        var oid = $('#ddlOrderSearch').val() || '';
+        var chq = $('#txtChequeNoSearch').val() || '';
+        function fmt(d) {
+            if (!d) return '';
+            try {
+                var dt = new Date(d);
+                if (isNaN(dt.getTime())) return d;
+                return dt.toLocaleDateString('en-GB');
+            } catch { return d; }
+        }
+        $('#gridLoader').show();
+        $.get('/PaymentForm/Search?userType=' + ut + '&customerId=' + cid + '&orderId=' + oid + '&chequeNo=' + encodeURIComponent(chq), function (res) {
+            var tbody = $('#gridPayment tbody');
+            tbody.empty();
+            if (res.success && res.rows) {
+                console.table(res.rows);
+                res.rows.forEach(function (r) {
+                    var tr = '<tr>' +
+                        '<td>' + (r.pId ?? '') + '</td>' +
+                        '<td>' + (r.invoiceId ?? '') + '</td>' +
+                        '<td>' + (r.name ?? '') + '</td>' +
+                        '<td>' + fmt(r.pDate) + '</td>' +
+                        '<td>' + Number(r.pAmount ?? 0).toFixed(2) + '</td>' +
+                        '<td>' + (r.account_No ?? '') + '</td>' +
+                        '<td>' + (r.payment_Mode ?? '') + '</td>' +
+                        '<td>' + (r.cheque_No ?? '') + '</td>' +
+                        '<td>' + fmt(r.chequeDate) + '</td>' +
+                        '</tr>';
+                    tbody.append(tr);
+                });
+            }
+        }).always(function(){ $('#gridLoader').hide(); });
+    }
+
+    $('#ddlUserType').on('change', function () {
+        loadCustomers($(this).val(), '#ddlCustomer');
+        $('#ddlOrder').empty();
+        $('#txtAmt').val('0');
+    });
+
+    $('#ddlCustomer').on('change', function () {
+        loadOrders($(this).val(), '#ddlOrder', true);
+        $('#txtAmt').val('0');
+    });
+
+    $('#ddlOrder').on('change', function () {
+        loadAmount($(this).val());
+    });
+
+    $('#ddlPaymentMode').on('change', togglePanels);
+
+    $('#btnSubmit').on('click', function () {
+        var payload = {
+            CustomerId: Number($('#ddlCustomer').val() || 0),
+            OrderId: Number($('#ddlOrder').val() || 0),
+            Amount: Number($('#txtRecvAmt').val() || 0),
+            PaymentMode: $('#ddlPaymentMode').val() || '',
+            BankId: $('#ddlAccount').val() ? Number($('#ddlAccount').val()) : null,
+            AccountNo: $('#ddlAccount option:selected').text() || null,
+            ChequeDate: $('#txtChequeDate').val() || null,
+            ChequeNo: $('#txtChequeNo').val() || null
+        };
+        if (!payload.CustomerId || !payload.OrderId || !payload.Amount || !payload.PaymentMode) {
+            alert('Please fill all required fields.');
+            return;
+        }
+        $.ajax({
+            url: '/PaymentForm/Submit',
+            type: 'POST',
+            data: JSON.stringify(payload),
+            contentType: 'application/json',
+            success: function (res) {
+                if (res.success) {
+                    alert(res.message);
+                    $('#txtRecvAmt').val('0');
+                    searchPayments();
+                } else {
+                    alert('Error: ' + res.message);
+                }
+            },
+            error: function () {
+                alert('Submission failed.');
+            }
+        });
+    });
+
+    $('#ddlUserTypeSearch').on('change', function () {
+        loadCustomers($(this).val(), '#ddlCustomerSearch');
+        $('#ddlOrderSearch').empty();
+        searchPayments();
+    });
+    $('#ddlCustomerSearch').on('change', function () {
+        loadOrders($(this).val(), '#ddlOrderSearch', false);
+        searchPayments();
+    });
+    $('#ddlOrderSearch').on('change', function () {
+        searchPayments();
+    });
+    $('#btnSearch').on('click', searchPayments);
+
+    $(document).ready(function () {
+        loadAccounts();
+        togglePanels();
+        searchPayments();
+    });
+</script>

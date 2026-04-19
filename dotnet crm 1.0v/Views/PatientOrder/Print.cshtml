@@ -1,0 +1,158 @@
+@{
+    Layout = "_Layout";
+    var customer = ViewBag.Customer as dotnet_smrs_web_app.Models.PatientMaster;
+    var items = ViewBag.Items as IEnumerable<dotnet_smrs_web_app.Models.InvoicePrintItemVM>;
+    var orderId = (int)ViewBag.OrderId;
+    var totalAmount = (decimal)ViewBag.TotalAmount;
+    var totalQty = (int)ViewBag.TotalQty;
+    var orderDate = (DateTime?)ViewBag.OrderDate;
+
+    var paymentStatus = (ViewBag.PaymentStatus as string ?? "").Trim();
+    bool isCod = paymentStatus.IndexOf("COD", StringComparison.OrdinalIgnoreCase) >= 0;
+
+    var shippingCharge = (decimal)(ViewBag.ShippingCharge ?? 0);
+    var discountAmount = (decimal)(ViewBag.DiscountAmount ?? 0);
+    var finalAmount = (decimal)(ViewBag.FinalAmount ?? totalAmount);
+}
+
+<div class="container mx-auto my-6 bg-white p-6 shadow print-area">
+    <hr class="bold mb-6">
+
+    <div class="flex items-start gap-6">
+        <img src="https://mahaveerrelief.com/assets/mlogo-DeiFYKut.png" class="w-24 h-24" />
+
+        <div class="flex-1 text-center">
+            <h1 class="text-3xl font-bold">
+               श्री महावीर रिलीफ सोसाइटी, इटावा
+            </h1>
+
+            <p class="text-lg mt-1">
+                
+                82 शाहगंज महावीर मार्ग, इटावा (उ० प्र०) 206001
+                मो. 7895435685
+            </p>
+
+            <p class="font-semibold text-lg mt-1">
+               www.mahaveerrelief.com
+            </p>
+
+            <p class="font-bold text-lg mt-3">
+                @(isCod ? "V.P.P. PARCEL" : "REGD PARCEL")
+            </p>
+
+
+            <p class="text-sm mt-1 hidden">
+                यदि पार्सल पाते वक्त रुपया न हो तो 5 दिन पार्सल डाकखाने में रोका जा सकता है
+            </p>
+          
+        </div>
+
+        
+    </div>
+
+    <hr class="bold my-6">
+
+    <div class="flex justify-between items-center mb-4">
+        <div>
+            <h1 class="text-xl font-bold hidden">बिल</h1>
+            <div class="text-sm text-gray-600">ऑर्डर नंबर: @orderId</div>
+            <div class="text-sm text-gray-600">
+                दिनांक: @(orderDate?.ToString("dd-MM-yyyy") ?? "-")
+            </div>
+        </div>
+        <div class="text-right">
+            @if (isCod)
+            {
+                <div class="text-right text-sm leading-6">
+                    <div class="text-lg font-bold">
+                        कुल देय राशि: ₹ @finalAmount.ToString("0.00")
+                    </div>
+                </div>
+            }
+
+            <div class="text-sm">कुल पीस: @totalQty</div>
+        </div>
+    </div>
+
+    <hr class="my-3" />
+
+    <div class="grid grid-cols-2 gap-4 mb-4">
+        <div>
+            <div class="font-semibold">प्राप्तकर्ता</div>
+            <div>नाम: @(customer?.Name ?? "-")</div>
+            <div>पता: @(customer?.Address ?? "-")</div>
+            <div>पोस्ट ऑफिस: @(customer?.postoffice ?? "-")</div>
+            <div>जिला: @(ViewBag.City ?? "-")</div>
+            <div>राज्य: @(ViewBag.StateName ?? "-")</div>
+            <div>पिन कोड: @(customer?.Pin ?? "")</div>
+            <div>मोबाइल: @(customer?.Phone ?? "-")</div>
+        </div>
+
+        
+       <div class="flex justify-end">
+            <img src="~/assets/qr2.jpeg" alt="QR Code" style="width:150px; height:150px;" />
+        </div>
+    </div>
+
+    <table class="w-full border mb-4 hidden">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="border px-2 py-1 text-left">क्रम</th>
+                <th class="border px-2 py-1 text-left">विवरण</th>
+                <th class="border px-2 py-1 text-right">मात्रा</th>
+                <th class="border px-2 py-1 text-right">दर</th>
+                <th class="border px-2 py-1 text-right">कुल</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var it in items ?? Enumerable.Empty<dotnet_smrs_web_app.Models.InvoicePrintItemVM>())
+        {
+            <tr>
+                <td class="border px-2 py-1">@it.SrNo</td>
+                <td class="border px-2 py-1">@it.ItemName</td>
+                <td class="border px-2 py-1 text-right">@it.Quantity</td>
+                <td class="border px-2 py-1 text-right">@it.UnitPrice.ToString("0.00")</td>
+                <td class="border px-2 py-1 text-right">@it.TotalAmount.ToString("0.00")</td>
+            </tr>
+        }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td class="border px-2 py-1 font-semibold" colspan="4">
+                    कुल राशि
+                </td>
+                <td class="border px-2 py-1 text-right font-semibold">
+                    @totalAmount.ToString("0.00")
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="text-sm text-gray-600 hidden">
+        नोट: किसी भी प्रकार की त्रुटि होने पर कृपया पार्सल नंबर स्पष्ट रूप से उल्लेख करें।
+    </div>
+
+    <div class="mt-4 flex gap-3 no-print">
+        <button onclick="window.print()" class="bg-blue-600 text-white px-4 py-2 rounded">
+            Print
+        </button>
+        <a href="javascript:window.history.back()" class="bg-gray-300 text-black px-4 py-2 rounded">
+            Cancel
+        </a>
+    </div>
+</div>
+
+<style>
+@@media print {
+    .no-print { display: none; }
+    .print-area { box-shadow: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
+    .container { width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 1cm !important; }
+    aside, header { display: none !important; }
+    main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    body { background: #fff !important; width: 100% !important; }
+    @@page {
+        size: A4 portrait;
+        margin: 5mm;
+    }
+}
+</style>

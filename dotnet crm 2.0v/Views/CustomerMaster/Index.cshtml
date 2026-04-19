@@ -1,0 +1,318 @@
+@model List<dotnet_smrs_web_app.Models.PatientMaster>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Custom styling for Select2 to match Tailwind/Bootstrap inputs */
+    .select2-container .select2-selection--single {
+        height: 42px !important;
+        padding: 6px 12px;
+        border: 1px solid #e5e7eb; /* Tailwind gray-200 */
+        border-radius: 0.375rem; /* Tailwind rounded */
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 40px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 28px !important;
+    }
+</style>
+
+<h2 class="text-2xl font-bold mb-6 text-center">CUSTOMER MASTER</h2>
+
+<!-- CREATE FORM -->
+<form method="post" action="/CustomerMaster/Create"
+      class="bg-white p-6 rounded-lg shadow">
+
+    <div class="grid grid-cols-2 gap-6">
+
+        <!-- Name -->
+        <div>
+            <label class="block font-semibold mb-1">Name</label>
+            <input name="Name" required class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Name Here" />
+        </div>
+
+        <!-- Phone -->
+        <div>
+            <label class="block font-semibold mb-1">Phone No</label>
+            <input name="Phone" required class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Phone No" />
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label class="block font-semibold mb-1">E-Mail (optional)</label>
+            <input name="Email" class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Email" />
+        </div>
+
+        <!-- GST -->
+        <div>
+            <label class="block font-semibold mb-1">GST (optional)</label>
+            <input name="GSTNo" class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter GST No" />
+        </div>
+
+        <!-- Address -->
+        <div class="col-span-2">
+            <label class="block font-semibold mb-1">Address</label>
+            <input name="Address" class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Address" />
+        </div>
+
+        <!-- State -->
+        <div>
+            <label class="block font-semibold mb-1">State</label>
+            <select id="stateDropdown" name="State"
+                    class="w-full border px-3 py-2 rounded">
+                <option value="">--Select State--</option>
+                @foreach (var s in ViewBag.States)
+                {
+                    <option value="@s.state_code">@s.state_name</option>
+                }
+            </select>
+        </div>
+
+        <!-- City -->
+        <div>
+            <label class="block font-semibold mb-1">District / City</label>
+            <select id="cityDropdown" name="City"
+                    class="w-full border px-3 py-2 rounded">
+                <option value="">--Select City--</option>
+            </select>
+        </div>
+
+        <!-- Pincode -->
+        <div>
+            <label class="block font-semibold mb-1">Pin Code</label>
+            <input id="pincodeInput" name="Pin"
+                   class="w-full border px-3 py-2 rounded"
+                   placeholder="Start typing pincode..." />
+            <div id="pincodeSuggestions"
+                 class="hidden absolute z-10 w-full bg-white border rounded mt-1 max-h-60 overflow-y-auto">
+            </div>
+        </div>
+
+        <!-- Post Office -->
+        <div>
+            <label class="block font-semibold mb-1">Post Office</label>
+            <input id="postofficeInput" name="postoffice"
+                   class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Post Office" />
+        </div>
+
+        <!-- Village -->
+        <div>
+            <label class="block font-semibold mb-1">Village</label>
+            <input name="village" class="w-full border px-3 py-2 rounded"
+                   placeholder="Enter Village" />
+        </div>
+
+        <!-- Rating -->
+        <div>
+            <label class="block font-semibold mb-1">Rating (optional)</label>
+            <select name="Rating" class="w-full border px-3 py-2 rounded">
+                <option value="">--Rating--</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div>
+            <label class="block font-semibold mb-1">Status</label>
+            <select name="Status" class="w-full border px-3 py-2 rounded">
+                <option>Active</option>
+                <option>Inactive</option>
+            </select>
+        </div>
+
+        <!-- Aadhaar -->
+        <div>
+            <label class="block font-semibold mb-1">Aadhaar</label>
+            <input name="AadhaarNo" class="w-full border px-3 py-2 rounded" />
+        </div>
+
+        <!-- PAN -->
+        <div>
+            <label class="block font-semibold mb-1">PAN No</label>
+            <input name="PanNo" class="w-full border px-3 py-2 rounded" />
+        </div>
+    </div>
+
+    <button class="mt-5 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded shadow">
+        Submit
+    </button>
+</form>
+
+<hr class="my-6" />
+
+<!-- TABLE -->
+<table class="min-w-full bg-white rounded shadow">
+    <thead class="bg-blue-200">
+        <tr>
+            <th class="border px-3 py-2">ID</th>
+            <th class="border px-3 py-2">Name</th>
+            <th class="border px-3 py-2">Phone</th>
+            <th class="border px-3 py-2">Email</th>
+            <th class="border px-3 py-2">Address</th>
+            <th class="border px-3 py-2">State</th>
+            <th class="border px-3 py-2">City</th>
+            <th class="border px-3 py-2">Pin</th>
+            <th class="border px-3 py-2">Rating</th>
+            <th class="border px-3 py-2">Status</th>
+            <th class="border px-3 py-2">Village</th>
+            <th class="border px-3 py-2">Edit</th>
+            <th class="border px-3 py-2">Delete</th>
+        </tr>
+    </thead>
+
+    <tbody>
+@foreach (var c in Model)
+{
+        <tr class="hover:bg-gray-100">
+            <td class="border px-3 py-1">@c.CustomerId</td>
+            <td class="border px-3 py-1">@c.Name</td>
+            <td class="border px-3 py-1">@c.Phone</td>
+            <td class="border px-3 py-1">@c.Email</td>
+            <td class="border px-3 py-1">@c.Address</td>
+            <td class="border px-3 py-1">@c.State</td>
+            <td class="border px-3 py-1">@c.City</td>
+            <td class="border px-3 py-1">@c.Pin</td>
+            <td class="border px-3 py-1">@c.Rating</td>
+            <td class="border px-3 py-1">@c.Status</td>
+            <td class="border px-3 py-1">@c.village</td>
+
+            <td class="border px-3 py-1">
+                <a href="/CustomerMaster/Edit/@c.CustomerId"
+                   class="bg-blue-600 text-white px-3 py-1 rounded">Edit</a>
+            </td>
+
+            <td class="border px-3 py-1">
+                <a href="/CustomerMaster/Delete/@c.CustomerId"
+                   class="bg-red-600 text-white px-3 py-1 rounded"
+                   onclick="return confirm('Delete this record?')">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2
+            $('#stateDropdown').select2({ placeholder: "--Select State--", allowClear: true });
+            $('#cityDropdown').select2({ placeholder: "--Select City--", allowClear: true });
+
+            // Handle State Change
+            $('#stateDropdown').on('change', function() {
+                var stateCode = $(this).val();
+                var $cityDD = $('#cityDropdown');
+
+                // Clear existing options
+                $cityDD.empty().append('<option value="">--Select City--</option>');
+
+                if (!stateCode) {
+                    $cityDD.trigger('change');
+                    return;
+                }
+
+                // Fetch cities
+                $.ajax({
+                    url: '/CustomerMaster/GetCities',
+                    data: { stateCode: stateCode },
+                    success: function(cities) {
+                        if (cities && cities.length > 0) {
+                            cities.forEach(function(c) {
+                                var newOption = new Option(c.name, c.code, false, false);
+                                $cityDD.append(newOption);
+                            });
+                        }
+                        $cityDD.trigger('change');
+                    },
+                    error: function(err) {
+                        console.error("Error fetching cities:", err);
+                    }
+                });
+            });
+        });
+
+        // PINCODE AUTOCOMPLETE
+        document.getElementById("pincodeInput").addEventListener("input", function () {
+            let term = this.value.trim();
+            let box = document.getElementById("pincodeSuggestions");
+
+            // If it's a full 6-digit pincode, trigger the external API lookup directly
+            if (term.length === 6 && !isNaN(term)) {
+                fetchAddressDetails(term);
+            }
+
+            if (term.length < 3) { box.classList.add("hidden"); return; }
+
+            fetch(`/CustomerMaster/SearchPincodes?searchTerm=${term}`)
+                .then(res => res.json())
+                .then(data => {
+                    box.innerHTML = "";
+                    box.classList.remove("hidden");
+                    data.forEach(p => {
+                        let d = document.createElement("div");
+                        d.className = "px-3 py-2 hover:bg-blue-100 cursor-pointer border-b";
+                        d.textContent = `${p.pincode} - ${p.officename}`;
+                        d.onclick = () => {
+                            document.getElementById("pincodeInput").value = p.pincode;
+                            box.classList.add("hidden");
+                            fetchAddressDetails(p.pincode);
+                        };
+                        box.appendChild(d);
+                    });
+                });
+        });
+
+        function fetchAddressDetails(pincode) {
+            console.log("Fetching external details for:", pincode);
+            const postofficeInput = document.getElementById("postofficeInput");
+
+            fetch(`/CustomerMaster/GetAddressByPincode?pincode=${pincode}`)
+                .then(res => res.json())
+                .then(details => {
+                    if (details && details.success) {
+                        if (details.postOffices && details.postOffices.length > 0) {
+                            postofficeInput.value = details.postOffices[0];
+                        }
+
+                        if (details.stateCode) {
+                            $('#stateDropdown').val(details.stateCode).trigger('change');
+
+                            setTimeout(() => {
+                                if (details.cityCode) {
+                                    if ($('#cityDropdown option[value="' + details.cityCode + '"]').length > 0) {
+                                        $('#cityDropdown').val(details.cityCode).trigger('change');
+                                    } else {
+                                        var newOption = new Option(details.city, details.cityCode, true, true);
+                                        $('#cityDropdown').append(newOption).trigger('change');
+                                    }
+                                }
+                            }, 500);
+                        }
+                    }
+                })
+                .catch(err => console.error("Error fetching external address:", err));
+        }
+        
+        // Hide suggestions when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('#pincodeInput') && !e.target.closest('#pincodeSuggestions')) {
+                document.getElementById('pincodeSuggestions').classList.add('hidden');
+            }
+        });
+    </script>
+}
+
+<style>
+#pincodeSuggestions { position:absolute; z-index:1000; }
+</style>

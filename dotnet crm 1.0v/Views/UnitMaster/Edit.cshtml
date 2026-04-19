@@ -1,0 +1,23 @@
+@model dotnet_smrs_web_app.Models.Unit
+
+<h2 class="text-xl font-bold mb-6 text-center">EDIT UNIT</h2>
+
+<form method="post" action="/UnitMaster/Edit"
+      class="bg-white p-6 rounded shadow">
+
+<input type="hidden" name="Unit_id" value="@Model.Unit_id" />
+
+<label>Unit Name</label>
+<input name="Unit_Name"
+       class="w-full border px-3 py-2 rounded mb-4"
+       value="@Model.Unit_Name" />
+
+<label>Status</label>
+<select name="Unit_Status" class="w-full border px-3 py-2 rounded mb-4">
+    <option value="Active" selected="@("Active" == Model.Unit_Status)">Active</option>
+    <option value="Inactive" selected="@("Inactive" == Model.Unit_Status)">Inactive</option>
+</select>
+
+<button class="bg-blue-600 text-white px-6 py-2 rounded">Update</button>
+<a href="/UnitMaster" class="bg-gray-600 text-white px-6 py-2 rounded">Cancel</a>
+</form>

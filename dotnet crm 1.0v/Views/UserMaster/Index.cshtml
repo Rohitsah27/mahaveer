@@ -1,0 +1,103 @@
+@model List<dotnet_smrs_web_app.Models.UserMaster>
+
+<h2 class="text-2xl font-bold mb-5">User Master</h2>
+
+<!-- CREATE FORM -->
+<form method="post" action="/UserMaster/Create" onsubmit="return validateForm()"
+      class="bg-white p-6 rounded shadow">
+
+    <div class="grid grid-cols-2 gap-6">
+
+        <!-- Left -->
+        <div>
+            <label class="block font-semibold mb-1">Name</label>
+            <input class="w-full border rounded px-3 py-2 mb-4" name="Name" required />
+
+            <label class="block font-semibold mb-1">Contact Number</label>
+            <input class="w-full border rounded px-3 py-2 mb-4" name="PhNo" required />
+
+            <label class="block font-semibold mb-1">Password</label>
+            <input class="w-full border rounded px-3 py-2 mb-4" name="Pwd" type="password" required />
+        </div>
+
+        <!-- Right -->
+        <div>
+            <label class="block font-semibold mb-1">User Type</label>
+            <select class="w-full border rounded px-3 py-2 mb-4" name="UserType">
+                <option>Admin</option>
+                <option>User</option>
+            </select>
+
+            <label class="block font-semibold mb-1">User Name</label>
+            <input class="w-full border rounded px-3 py-2 mb-4" name="UName" required />
+
+            <label class="block font-semibold mb-1">Confirm Password</label>
+            <input class="w-full border rounded px-3 py-2 mb-4" name="ConfirmPwd" type="password" required />
+        </div>
+
+    </div>
+
+    <button class="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded shadow">
+        Submit
+    </button>
+</form>
+
+
+<script>
+    function validateForm() {
+        let pwd = document.querySelector("input[name='Pwd']").value;
+        let cpwd = document.querySelector("input[name='ConfirmPwd']").value;
+
+        if (pwd !== cpwd) {
+            alert("Passwords do not match!");
+            return false;
+        }
+        return true;
+    }
+</script>
+
+<hr class="my-6" />
+
+<!-- USER LIST -->
+<table class="min-w-full bg-white shadow rounded overflow-hidden">
+    <thead class="bg-blue-200 text-gray-700">
+        <tr>
+            <th class="px-4 py-2 border">UserID</th>
+            <th class="px-4 py-2 border">Name</th>
+            <th class="px-4 py-2 border">Contact No</th>
+            <th class="px-4 py-2 border">UserName</th>
+            <th class="px-4 py-2 border">Password</th>
+            <th class="px-4 py-2 border">User Type</th>
+            <th class="px-4 py-2 border">Edit</th>
+            <th class="px-4 py-2 border">Delete</th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var u in Model)
+{
+        <tr class="border-b hover:bg-gray-100">
+            <td class="px-4 py-2 border">@u.UserId</td>
+            <td class="px-4 py-2 border">@u.Name</td>
+            <td class="px-4 py-2 border">@u.PhNo</td>
+            <td class="px-4 py-2 border">@u.UName</td>
+            <td class="px-4 py-2 border">@u.Pwd</td>
+            <td class="px-4 py-2 border">@u.UserType</td>
+
+            <td class="px-4 py-2 border">
+                <a class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
+                   href="/UserMaster/Edit/@u.UserId">
+                    Edit
+                </a>
+            </td>
+
+            <td class="px-4 py-2 border">
+                <a class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
+                   href="/UserMaster/Delete/@u.UserId"
+                   onclick="return confirm('Are you sure want to delete this user?')">
+                    Delete
+                </a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
